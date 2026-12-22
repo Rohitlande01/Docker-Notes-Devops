@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-java-cont || true
+            docker rm docker-java-cont || true
+            docker run -itd --name docker-java-cont -p 1007:8080 rohitlande/docker-java:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
