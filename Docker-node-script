@@ -1,0 +1,52 @@
+
+pipeline {
+    agent any
+
+    environment {
+        VERSION = '1'
+    }
+
+    stages {
+        stage('Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Rohitlande01/node1.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh '''
+                    npm install
+                    npm run build --if-present
+                '''
+            }
+        }
+
+        stage('Image') {
+            steps {
+                sh "docker build -t docker-node:v${VERSION} ."
+            }
+        }
+
+        stage('Push') {
+            steps {
+                withDockerRegistry(credentialsId: 'docker-id', url: '') {
+                    sh '''
+                        docker tag docker-node:v${VERSION} rohitlande/docker-node:v${VERSION}
+                        docker push rohitlande/docker-node:v${VERSION}
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    docker stop docker-node-cont || true
+                    docker rm docker-node-cont || true
+                    docker run -d --name docker-node-cont -p 1008:3001 rohitlande/docker-node:v${VERSION}
+                '''
+            }
+        }
+    }
+}
