@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-python-cont || true
+            docker rm docker-python-cont || true
+            docker run -itd --name docker-python-cont -p 5001:5000 rohitlande/docker-python:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
