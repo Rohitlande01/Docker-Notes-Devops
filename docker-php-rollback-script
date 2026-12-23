@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-php-cont || true
+            docker rm docker-php-cont || true
+            docker run -itd --name docker-php-cont -p 4001:80 rohitlande/docker-php:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
