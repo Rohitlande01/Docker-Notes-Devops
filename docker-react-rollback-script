@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-react-cont || true
+            docker rm docker-react-cont || true
+            docker run -itd --name docker-react-cont -p 7001:80 rohitlande/docker-react:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
