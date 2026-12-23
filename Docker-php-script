@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Code') {
+            steps {
+               git branch: 'main', url: 'https://github.com/Rohitlande01/php1.git'
+            }
+        }
+        
+        stage('Image') {
+            steps {
+            	sh "docker build -t docker-php:v$VERSION ."
+            }
+        }
+        
+        stage('Push') {
+            steps {
+            
+            withDockerRegistry(credentialsId: 'docker-id', url: '') {
+		sh '''
+			docker tag docker-php:v$VERSION rohitlande/docker-php:v$VERSION
+			docker push rohitlande/docker-php:v$VERSION
+		
+		'''
+		}
+
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+            
+            sh '''
+            
+            docker stop docker-php-cont || true
+            docker rm docker-php-cont || true
+            docker run -itd --name docker-php-cont -p 4001:80 rohitlande/docker-php:v$VERSION
+            
+            '''
+
+            }
+        }
+
+
+
+    }
+}
