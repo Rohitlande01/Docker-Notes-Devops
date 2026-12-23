@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Rollback') {
+            steps {
+                sh '''
+            
+            docker stop docker-node-cont || true
+            docker rm docker-node-cont || true
+            docker run -itd --name docker-node-cont -p 1008:3001 rohitlande/docker-node:v$VERSION
+            
+            '''
+            }
+        }
+    }
+}
