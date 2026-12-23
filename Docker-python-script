@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Code') {
+            steps {
+               git branch: 'main', url: 'https://github.com/Rohitlande01/python1.git'
+            }
+        }
+        
+        stage('Image') {
+            steps {
+            	sh "docker build -t docker-python:v$VERSION ."
+            }
+        }
+        
+        stage('Push') {
+            steps {
+            
+            withDockerRegistry(credentialsId: 'docker-id', url: '') {
+		sh '''
+			docker tag docker-python:v$VERSION rohitlande/docker-python:v$VERSION
+			docker push rohitlande/docker-python:v$VERSION
+		
+		'''
+		}
+
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+            
+            sh '''
+            
+            docker stop docker-python-cont || true
+            docker rm docker-python-cont || true
+            docker run -itd --name docker-python-cont -p 5001:5000 rohitlande/docker-python:v$VERSION
+            
+            '''
+
+            }
+        }
+
+
+
+    }
+}
