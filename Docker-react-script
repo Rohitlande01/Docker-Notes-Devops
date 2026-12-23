@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Rohitlande01/sample-react.git'
+            }
+        }
+        
+        stage('Image') {
+            steps {
+            	sh "docker build -t docker-react:v$VERSION ."
+            }
+        }
+        
+        stage('Push') {
+            steps {
+            
+            withDockerRegistry(credentialsId: 'docker-id', url: '') {
+		sh '''
+			docker tag docker-react:v$VERSION rohitlande/docker-react:v$VERSION
+			docker push rohitlande/docker-react:v$VERSION
+		
+		'''
+		}
+
+            }
+        }
+        
+        stage('Deploy') {
+            steps {
+            
+            sh '''
+            
+            docker stop docker-react-cont || true
+            docker rm docker-react-cont || true
+            docker run -itd --name docker-react-cont -p 7001:80 rohitlande/docker-react:v$VERSION
+            
+            '''
+
+            }
+        }
+
+
+
+    }
+}
